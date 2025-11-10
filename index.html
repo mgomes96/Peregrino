@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Peregrino Delivery — Catálogo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:#f5f5f5;
+      --primary:#e11933;
+      --card:#fff;
+      --text:#222;
+      --muted:#666;
+      --radius:14px;
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    header{
+      background:var(--primary);
+      color:#fff;
+      padding:14px 18px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    header h1{margin:0;font-size:1.1rem;}
+    .user-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+    .user-form input,.user-form select{
+      padding:6px 10px;
+      border-radius:999px;
+      border:0;
+      outline:none;
+      font-size:0.85rem;
+    }
+    main{max-width:1200px;margin:18px auto 130px;padding:0 16px;}
+    .alerta-entrega{
+      background:#fff7e6;
+      border:1px solid #ffd084;
+      padding:10px 14px;
+      border-radius:10px;
+      font-size:.78rem;
+      margin-bottom:14px;
+    }
+    h2.section-title{
+      margin-top:24px;
+      margin-bottom:10px;
+      font-size:1rem;
+      color:#333;
+    }
+    .products-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+      gap:14px;
+    }
+    .product-card{
+      background:var(--card);
+      padding:12px;
+      border-radius:var(--radius);
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      min-height:150px;
+      box-shadow:0 6px 18px rgba(0,0,0,.04);
+    }
+    .product-card h3{margin:0 0 3px;font-size:.95rem;}
+    .product-card p{margin:0 0 8px;font-size:.75rem;color:var(--muted);}
+    .price{font-weight:700;margin-bottom:8px;}
+    .qty-controls{display:flex;gap:8px;align-items:center;}
+    .qty-controls button{
+      width:30px;height:30px;border-radius:999px;
+      border:1px solid #ddd;background:#fff;
+      cursor:pointer;font-weight:bold;
+    }
+    .qty-controls span{min-width:28px;text-align:center;font-weight:700;}
+    .floating-cart{
+      position:fixed;
+      left:10px;right:10px;bottom:10px;
+      background:#fff;
+      border-radius:12px;
+      padding:12px 14px 16px;
+      box-shadow:0 8px 30px rgba(0,0,0,.08);
+      display:flex;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+      align-items:flex-start;
+    }
+    .totals{display:flex;flex-direction:column;gap:4px;font-size:.85rem;}
+    .summary-line{display:flex;justify-content:space-between;gap:10px;}
+    .highlight{color:var(--primary);font-weight:800;font-size:1rem;}
+    .small{font-size:.7rem;color:#888;}
+    .actions{display:flex;flex-direction:column;gap:6px;min-width:260px;}
+    .actions input{
+      padding:7px 9px;
+      border-radius:8px;
+      border:1px solid #ddd;
+      font-size:.8rem;
+    }
+    .btn-row{display:flex;gap:8px;}
+    .btn{
+      padding:8px 14px;
+      border-radius:999px;
+      border:0;
+      font-weight:700;
+      cursor:pointer;
+      font-size:.82rem;
+    }
+    .btn-primary{background:var(--primary);color:#fff;}
+    .btn-outline{background:#fff;border:1px solid #ddd;}
+    @media(max-width:680px){
+      header{flex-direction:column;align-items:flex-start;}
+      .floating-cart{flex-direction:column;align-items:stretch;}
+      .btn-row{flex-direction:column;}
+      .btn{width:100%;text-align:center;}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Peregrino Delivery</h1>
+  <div class="user-form">
+    <input id="nomeCliente" placeholder="Seu nome" />
+    <select id="tipoEntrega">
+      <option value="retirada">Retirada</option>
+      <option value="entrega">Entrega</option>
+    </select>
+    <select id="convenio">
+      <option value="">Sem convênio</option>
+      <option value="CODAU">CODAU</option>
+      <option value="PREF_UBERABA">Prefeitura de Uberaba</option>
+      <option value="PREF_DELTA">Prefeitura de Delta</option>
+    </select>
+  </div>
+</header>
+
+<main id="conteudo">
+  <div class="alerta-entrega">
+    <strong>Taxa de entrega:</strong> R$ 9,00 para qualquer lugar da cidade. (Aplicada apenas se você selecionar <em>Entrega</em>.)
+  </div>
+  <p style="color:#555;font-size:.8rem;margin-top:0;">Escolha os produtos, informe seus dados e envie o pedido direto para o WhatsApp.</p>
+  <!-- As seções vão ser montadas via JS -->
+</main>
+
+<div class="floating-cart">
+  <div class="totals">
+    <div class="summary-line"><span>Subtotal:</span><span id="subtotal">R$ 0,00</span></div>
+    <div class="summary-line"><span>Taxa de entrega:</span><span id="taxaEntrega">R$ 0,00</span></div>
+    <div class="summary-line"><span>Desconto (5% convênio):</span><span id="desconto">R$ 0,00</span></div>
+    <div class="summary-line"><strong>Total:</strong><strong class="highlight" id="total">R$ 0,00</strong></div>
+    <div class="small" id="infoCliente"></div>
+  </div>
+  <div class="actions">
+    <label class="small">Número da loja (WhatsApp) — formato 55DDDNÚMERO</label>
+    <input id="numeroWhats" value="5534997628138" />
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="copiarLink()">Copiar link</button>
+      <button class="btn btn-primary" onclick="abrirWhatsApp()">Abrir no WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TAXA_ENTREGA = 9.00;
+
+// catálogo (mesmo de antes)
+const produtos = [
+  {categoria:"Castanhas", nome:"Castanha de caju natural 50g", preco:7.50, desc:"Castanha de caju natural."},
+  {categoria:"Castanhas", nome:"Castanha de caju caramelizada com gergelim 50g", preco:7.50, desc:"Doce e crocante."},
+  {categoria:"Castanhas", nome:"Castanha de caju caramelizada com leite condensado 50g", preco:7.50, desc:"Toque de leite condensado."},
+  {categoria:"Castanhas", nome:"Castanha de caju caramelizada com coco 50g", preco:7.50, desc:"Coco e castanha."},
+  {categoria:"Castanhas", nome:"Castanha de caju caramelizada com maracujá 50g", preco:7.50, desc:"Sabor frutado."},
+  {categoria:"Castanhas", nome:"Castanha de caju caramelizada com ninho 50g", preco:7.50, desc:"Sabor ninho."},
+
+  {categoria:"Amendoins", nome:"Amendoim doce premium 70g", preco:5.99, desc:"Doce premium."},
+  {categoria:"Amendoins", nome:"Amendoim doce com café 100g", preco:5.99, desc:"Aromatizado com café."},
+  {categoria:"Amendoins", nome:"Amendoim doce com capuccino 100g", preco:5.99, desc:"Capuccino."},
+  {categoria:"Amendoins", nome:"Amendoim com chocolate 70g", preco:5.99, desc:"Cobertura de chocolate."},
+  {categoria:"Amendoins", nome:"Amendoim com sal sem pele 70g", preco:3.99, desc:"Salgado, sem pele."},
+  {categoria:"Amendoins", nome:"Amendoim com sal sem pele 100g", preco:4.99, desc:"Salgado, sem pele."},
+  {categoria:"Amendoins", nome:"Amendoim japonês 90g", preco:5.99, desc:"Crosta oriental."},
+  {categoria:"Amendoins", nome:"Mix de amendoins 90g", preco:5.99, desc:"Vários amendoins."},
+
+  {categoria:"Biscoito de Arroz", nome:"Biscoito de arroz com barbecue 30g", preco:5.99, desc:"Salgadinho de arroz barbecue."},
+  {categoria:"Biscoito de Arroz", nome:"Biscoito de arroz com tomate 30g", preco:5.99, desc:"Salgadinho de arroz tomate."},
+
+  {categoria:"Nuts e Lanches", nome:"Mix de vegetais desidratados 30g", preco:6.50, desc:"Beterraba, batata, vagem, cenoura e pepino."},
+  {categoria:"Nuts e Lanches", nome:"Mix de vegetais desidratados 60g", preco:9.99, desc:"Porção maior de vegetais."},
+  {categoria:"Nuts e Lanches", nome:"Mix de nuts 50g", preco:8.99, desc:"Castanhas, uvas-passas, coco, amêndoas, cranberry."},
+  {categoria:"Nuts e Lanches", nome:"Granola zero açúcar 50g", preco:5.50, desc:"Contém açúcares naturais dos ingredientes."},
+  {categoria:"Nuts e Lanches", nome:"Brownie premium 50g", preco:21.99, desc:"Sem glúten, sem lactose, com whey isolado."},
+  {categoria:"Nuts e Lanches", nome:"Brownie premium 100g", preco:12.99, desc:"Sem glúten, sem lactose, com whey isolado."},
+  {categoria:"Nuts e Lanches", nome:"Docinho de leite ninho (8 unid.)", preco:11.99, desc:"Docinho em formato de frutas."},
+
+  {categoria:"Chás", nome:"Hibisco em flor 40g", preco:5.50, desc:"Para chás, bebidas e geleias."},
+  {categoria:"Chás", nome:"Espinheira santa 40g", preco:5.50, desc:"Uso digestivo."},
+  {categoria:"Chás", nome:"Camomila 40g", preco:5.50, desc:"Calmante e relaxante."},
+
+  {categoria:"Especiarias", nome:"Chimichurri defumado premium 50g", preco:6.99, desc:"Para carnes e grelhados."},
+  {categoria:"Especiarias", nome:"Orégano 30g", preco:3.99, desc:"Clássico."},
+  {categoria:"Especiarias", nome:"Cúrcuma 80g", preco:7.99, desc:"Cor e sabor."},
+  {categoria:"Especiarias", nome:"Pimenta calabresa em pó 100g", preco:6.50, desc:"Levemente picante."},
+  {categoria:"Especiarias", nome:"Pimenta calabresa em flocos 80g", preco:7.90, desc:"Para finalização."},
+  {categoria:"Especiarias", nome:"Pimenta do reino em pó 100g", preco:6.99, desc:"Essencial na cozinha."},
+  {categoria:"Especiarias", nome:"Lemon pepper 70g", preco:7.50, desc:"Cítrico e aromático."},
+  {categoria:"Especiarias", nome:"Orange pepper 70g", preco:6.99, desc:"Cítrico de laranja."},
+  {categoria:"Especiarias", nome:"Páprica doce 80g", preco:6.99, desc:"Para cor e sabor."},
+  {categoria:"Especiarias", nome:"Páprica picante 80g", preco:6.99, desc:"Picância leve."},
+  {categoria:"Especiarias", nome:"Páprica defumada 80g", preco:6.99, desc:"Toque defumado."},
+  {categoria:"Especiarias", nome:"Curry 80g", preco:4.99, desc:"Mix indiano."},
+  {categoria:"Especiarias", nome:"Alho em pó 80g", preco:4.99, desc:"Prático."},
+  {categoria:"Especiarias", nome:"Tempero FIT 80g", preco:6.99, desc:"Zero sódio."},
+  {categoria:"Especiarias", nome:"Coentro em grãos 30g", preco:4.99, desc:"Para moer na hora."},
+  {categoria:"Especiarias", nome:"Salsa desidratada 30g", preco:3.99, desc:"Para finalizar."},
+  {categoria:"Especiarias", nome:"Alecrim desidratado 40g", preco:4.99, desc:"Carnes e pães."},
+  {categoria:"Especiarias", nome:"Manjericão desidratado 30g", preco:6.99, desc:"Massas e molhos."},
+
+  {categoria:"Temperos Prontos", nome:"Caldo de costela em pó 70g", preco:3.99, desc:"Para receitas do dia a dia."},
+  {categoria:"Temperos Prontos", nome:"Caldo de carne em pó 70g", preco:3.99, desc:"Sabor carne."},
+  {categoria:"Temperos Prontos", nome:"Caldo de legumes em pó 70g", preco:3.99, desc:"Vegetais."},
+  {categoria:"Temperos Prontos", nome:"Colorau 70g", preco:4.99, desc:"Colorir e temperar."},
+
+  {categoria:"Sais", nome:"Sal de parrilla 250g", preco:8.99, desc:"Ervas/chimichurri/alho."},
+  {categoria:"Sais", nome:"Sal do Himalaia 500g", preco:12.99, desc:"Rosa, mineral."},
+
+  {categoria:"Combos e Cestas", nome:"Combo 1 - Rota das Especiarias", preco:17.99, desc:"5 especiarias mais usadas."},
+  {categoria:"Combos e Cestas", nome:"Combo 2 - Rota do Viajante", preco:29.99, desc:"Cliente escolhe 3 especiarias."},
+  {categoria:"Combos e Cestas", nome:"Combo 3 - Provisão diária", preco:12.99, desc:"Caldos + orégano."},
+  {categoria:"Combos e Cestas", nome:"Combo 4 - Rota doce", preco:26.99, desc:"3 castanhas caramelizadas + 2 amendoins."},
+  {categoria:"Combos e Cestas", nome:"Cesta Peregrino — Baú de Doces", preco:79.99, desc:"Mix de doces."},
+  {categoria:"Combos e Cestas", nome:"Cesta Peregrino — Trilha Natural", preco:89.99, desc:"Mix saudável."},
+  {categoria:"Combos e Cestas", nome:"Cesta Peregrino Premium", preco:179.90, desc:"Cesta completa (20 produtos)."}
+];
+
+const mainEl = document.getElementById('conteudo');
+const categorias = [...new Set(produtos.map(p => p.categoria))];
+
+function montarPagina(){
+  categorias.forEach(cat => {
+    const h2 = document.createElement('h2');
+    h2.className = 'section-title';
+    h2.textContent = cat;
+    mainEl.appendChild(h2);
+
+    const grid = document.createElement('div');
+    grid.className = 'products-grid';
+
+    produtos
+      .filter(p => p.categoria === cat)
+      .forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.innerHTML = `
+          <div>
+            <h3>${p.nome}</h3>
+            <p>${p.desc || ""}</p>
+            <div class="price">R$ ${p.preco.toFixed(2).replace('.', ',')}</div>
+          </div>
+          <div class="qty-controls">
+            <button onclick="alterarQtd(${idx}, -1)">-</button>
+            <span id="qtd-${idx}">${p.qtd || 0}</span>
+            <button onclick="alterarQtd(${idx}, 1)">+</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+    mainEl.appendChild(grid);
+  });
+}
+
+function alterarQtd(index, delta){
+  const p = produtos[index];
+  if (!p.qtd) p.qtd = 0;
+  p.qtd = Math.max(0, p.qtd + delta);
+  document.getElementById('qtd-' + index).textContent = p.qtd;
+  atualizarTotais();
+}
+
+const subtotalEl = document.getElementById('subtotal');
+const descontoEl = document.getElementById('desconto');
+const totalEl = document.getElementById('total');
+const taxaEntregaEl = document.getElementById('taxaEntrega');
+const infoClienteEl = document.getElementById('infoCliente');
+
+function clienteTemConvenio(val){
+  return val === "CODAU" || val === "PREF_UBERABA" || val === "PREF_DELTA";
+}
+
+function atualizarTotais(){
+  let subtotal = 0;
+  produtos.forEach(p => {
+    if (p.qtd && p.qtd > 0) subtotal += p.preco * p.qtd;
+  });
+
+  const convenioVal = document.getElementById('convenio').value;
+  const tipo = document.getElementById('tipoEntrega').value;
+  const temEntrega = (tipo === "entrega");
+  const taxaEntrega = temEntrega ? TAXA_ENTREGA : 0;
+
+  // desconto só se for CODAU / Pref Uberaba / Pref Delta
+  const desconto = clienteTemConvenio(convenioVal) ? subtotal * 0.05 : 0;
+  const total = subtotal + taxaEntrega - desconto;
+
+  subtotalEl.textContent = formatarMoeda(subtotal);
+  taxaEntregaEl.textContent = formatarMoeda(taxaEntrega);
+  descontoEl.textContent = formatarMoeda(desconto);
+  totalEl.textContent = formatarMoeda(Math.max(total, 0));
+
+  const nome = document.getElementById('nomeCliente').value.trim();
+  let info = "";
+  if (nome) info += "Cliente: " + nome + " • ";
+  info += "Modo: " + (temEntrega ? "Entrega" : "Retirada");
+  if (clienteTemConvenio(convenioVal)) info += " • Convênio: 5% aplicado";
+  infoClienteEl.textContent = info;
+}
+
+function formatarMoeda(v){
+  return "R$ " + v.toFixed(2).replace('.', ',');
+}
+
+function gerarMensagem(){
+  const itens = produtos.filter(p => p.qtd && p.qtd > 0);
+  if (itens.length === 0) return null;
+
+  const nome = document.getElementById('nomeCliente').value.trim() || "Não informado";
+  const tipo = document.getElementById('tipoEntrega').value === 'entrega' ? 'Entrega' : 'Retirada';
+  const convenio = document.getElementById('convenio').value;
+
+  let subtotal = 0;
+  let texto = "*Pedido Peregrino*%0A%0A*Itens:*%0A";
+  itens.forEach(p => {
+    const valor = p.preco * p.qtd;
+    subtotal += valor;
+    texto += `${p.nome} x ${p.qtd} = R$ ${valor.toFixed(2).replace('.',',')}%0A`;
+  });
+
+  const temEntrega = (tipo === "Entrega");
+  const taxaEntrega = temEntrega ? TAXA_ENTREGA : 0;
+  const desconto = clienteTemConvenio(convenio) ? subtotal * 0.05 : 0;
+  const total = subtotal + taxaEntrega - desconto;
+
+  texto += `%0A*Subtotal:* R$ ${subtotal.toFixed(2).replace('.',',')}`;
+  if (temEntrega) {
+    texto += `%0A*Taxa de entrega:* R$ ${taxaEntrega.toFixed(2).replace('.',',')}`;
+  }
+  texto += `%0A*Desconto:* R$ ${desconto.toFixed(2).replace('.',',')}`;
+  texto += `%0A*Total:* R$ ${total.toFixed(2).replace('.',',')}`;
+  texto += `%0A%0A*Cliente:* ${encodeURIComponent(nome)}`;
+  texto += `%0A*Forma:* ${tipo}`;
+  if (clienteTemConvenio(convenio)) {
+    texto += `%0A*Convênio:* ${encodeURIComponent(convenio)}`;
+  }
+  texto += `%0A%0AObs:`;
+  return texto;
+}
+
+function montarWhatsUrl(){
+  const msg = gerarMensagem();
+  if (!msg) return null;
+  let numero = document.getElementById('numeroWhats').value.trim();
+  numero = numero.replace(/\D/g, '');
+  const base = numero
+    ? `https://api.whatsapp.com/send?phone=${numero}&text=`
+    : `https://api.whatsapp.com/send?text=`;
+  const decoded = decodeURIComponent(msg);
+  return base + encodeURIComponent(decoded);
+}
+
+function abrirWhatsApp(){
+  const url = montarWhatsUrl();
+  if (!url){
+    alert("Adicione pelo menos 1 item antes de enviar.");
+    return;
+  }
+  window.open(url, "_blank");
+}
+
+function copiarLink(){
+  const url = montarWhatsUrl();
+  if (!url){
+    alert("Adicione pelo menos 1 item antes de gerar o link.");
+    return;
+  }
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(()=>{
+      alert("Link copiado! Cole no WhatsApp ou no navegador.");
+    }).catch(()=>{
+      prompt("Copie o link:", url);
+    });
+  } else {
+    prompt("Copie o link:", url);
+  }
+}
+
+document.getElementById('nomeCliente').addEventListener('input', atualizarTotais);
+document.getElementById('tipoEntrega').addEventListener('change', atualizarTotais);
+document.getElementById('convenio').addEventListener('change', atualizarTotais);
+
+montarPagina();
+atualizarTotais();
+</script>
+
+</body>
+</html>
